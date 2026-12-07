@@ -1,0 +1,6 @@
+{
+  "appId": "com.danor.screens.install",
+  "appName": "דנאור סקרינס",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}

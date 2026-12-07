@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">דנאור סקרינס</string>
+    <string name="title_activity_main">דנאור סקרינס</string>
+    <string name="package_name">com.danor.screens.install</string>
+    <string name="custom_url_scheme">com.danor.screens.install</string>
+</resources>
