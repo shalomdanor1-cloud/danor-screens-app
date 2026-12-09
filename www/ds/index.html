@@ -55,7 +55,7 @@ h1{font-size:30px;line-height:1.1;font-weight:800;margin:6px 0 2px}
 .pcard .th.ph{display:grid;place-items:center}
 .pcard h3{margin:0;font-size:18px;line-height:1.25}.m{color:var(--mut);font-size:14px}
 .dots{display:flex;gap:4px;margin-top:8px}.dots i{flex:1;height:5px;border-radius:3px;background:var(--line)}.dots i.d{background:var(--acc)}.dots i.w{background:var(--gold)}
-.tag{font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;background:var(--bg);white-space:nowrap}.tag.ok{background:var(--ok);color:#fff}
+.tag{font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;background:var(--bg);white-space:nowrap}.tag.ok{background:var(--ok);color:#fff}.tag.warn{background:#fde7c2;color:#7a4b00;font-size:11px}
 .empty{border:2px dashed var(--line);border-radius:16px;padding:28px 16px;text-align:center;color:var(--mut)}
 .note{font-size:13px;color:var(--mut)}
 .inst{background:var(--panel);border-inline-start:5px solid var(--acc);border-radius:12px;padding:12px 14px;margin-bottom:14px}
@@ -132,10 +132,13 @@ h2.t{font-size:28px;line-height:1.1;font-weight:800;margin:4px 0 2px}
 @media(min-width:600px){.modal{align-items:center}.modal .box{border-radius:20px}}
 .modal h4{margin:0 0 6px;font-size:20px}.modal p{white-space:pre-line}
 .lb{position:fixed;inset:0;background:#000;z-index:60;display:flex;flex-direction:column}
-.lb .img{flex:1;display:grid;place-items:center;overflow:hidden}.lb img,.lb canvas{max-width:100%;max-height:100%;touch-action:none}
+.lb .img{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}.lb .img img,.lb .img canvas{object-fit:contain;width:auto;height:auto}.lb img,.lb canvas{max-width:100%;max-height:100%;touch-action:none}
 .lb .bar2{display:flex;gap:6px;padding:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom));background:#111;flex-wrap:wrap;align-items:center}
 .lb .bar2 input{flex:1 1 170px;min-height:44px;border-radius:10px;border:0;padding:6px 12px;font-size:16px;background:#fff;color:#111}
 .lb .btn{background:#262626;color:#fff;border-color:#333}.lb .btn.pri{background:var(--acc);border-color:var(--acc)}
+.qc{display:flex;gap:6px;overflow-x:auto;padding:8px 10px 0;background:#111}
+.qc button{flex:none;min-height:36px;border-radius:99px;border:1px solid #444;background:#222;color:#fff;padding:2px 12px;font-size:14px;cursor:pointer}
+.qc select{flex:none;min-height:36px;border-radius:99px;border:1px solid #444;background:#222;color:#fff;padding:2px 10px;font-size:14px}
 .sw{width:36px;height:36px;border-radius:50%;border:3px solid #444;cursor:pointer}.sw.on{border-color:#fff}
 .toast{position:fixed;bottom:92px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:#17181a;color:#fff;padding:10px 16px;border-radius:10px;z-index:70;font-size:15px}
 .spin{width:36px;height:36px;border:4px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite;margin:6px auto 10px}@keyframes sp{to{transform:rotate(360deg)}}
@@ -208,7 +211,7 @@ async function loadList(){const ps=await DB.all('projects');const ph=await DB.al
 function listHTML(){const q=S.q.trim();const rows=S.list.filter(p=>(S.filter==='all'||(S.filter==='open'?!p.closed:p.closed))&&(!q||[p.name,p.venue,p.client,p.city].join(' ').includes(q)));
  if(!rows.length)return `<div class="empty">${S.list.length?'אין פרויקטים שתואמים לחיפוש.':'עוד אין פרויקטים במכשיר הזה.<br>לחץ "פרויקט חדש" כשמגיעים לאתר.'}</div>`;
  return rows.map(p=>`<button class="pcard" data-open="${esc(p.id)}">${p._cov?`<img class="th" src="${urlOf(p._cov)}" alt="">`:`<span class="th ph">${gridSVG}</span>`}<span><span class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3>${esc(p.name||'פרויקט ללא שם')}</h3>${p.closed?'<span class="tag ok">הושלם</span>':`<span class="tag">${STEPS[curStep(p)].t}</span>`}</span>
- <span class="m">${esc([p.venue,p.city].filter(Boolean).join(' · ')||'—')}</span><br><span class="m">${p._n} תמונות · ${fmtD(p.date)||''}</span><span class="dots">${STEPS.map(s=>`<i class="${stState(p,s.k)}"></i>`).join('')}</span></span></button>`).join('')}
+ <span class="m">${esc([p.venue,p.city].filter(Boolean).join(' · ')||'—')}</span><br><span class="m">${p._n} תמונות · ${fmtD(p.date)||''}</span>${p._n&&(!p.exportedAt||p.updatedAt>p.exportedAt+60000)?' <span class="tag warn">לא גובה</span>':''}<span class="dots">${STEPS.map(s=>`<i class="${stState(p,s.k)}"></i>`).join('')}</span></span></button>`).join('')}
 function paintList(){const l=$('#list');if(l)l.innerHTML=listHTML();document.querySelectorAll('[data-filter]').forEach(c=>c.setAttribute('aria-pressed',c.dataset.filter===S.filter))}
 async function home(){await flushNow();S.cur=null;history.replaceState(null,'',location.pathname+location.search);await loadList();
  $('#app').innerHTML=`${installBanner()}<h1>תיעוד התקנות</h1><p class="sub">${S.list.filter(p=>!p.closed).length} פרויקטים פעילים</p>
@@ -238,7 +241,7 @@ function sumHTML(p){const ph=S.photos,b=ph.filter(x=>x.stage==='before'),a=ph.fi
  ${p.items.length?`<div class="items" style="margin:10px 0">${p.items.map(t=>`<span class="itag">${esc(t)}</span>`).join('')}</div>`:''}
  <div class="tl">${[['before','לפני'],['during','במהלך'],['after','סיום']].map(([k,t],i)=>{const s=f.st[k];return `<div class="${s.done?'d':s.n||s.notes?'w':''}"><i>${s.done?'✓':i+1}</i><b>${t}</b><span>${s.from?dShort(s.from):'—'}</span><span>${s.n} תמונות</span></div>`}).join('')}</div>
  ${b.length&&a.length?`<div class="sec">לפני ואחרי</div><div class="ba" id="ba" style="--cut:50%"><img src="${urlOf(b[0])}" alt="לפני"><img class="aft" src="${urlOf(a[a.length-1])}" alt="אחרי"><span class="knob"></span><span class="lb1">לפני</span><span class="lb2">אחרי</span><input type="range" dir="ltr" min="0" max="100" value="50" id="baR" aria-label="השוואת לפני ואחרי"></div>`:''}
- <label class="done ${p.closed?'on':''}"><input type="checkbox" id="pclose" ${p.closed?'checked':''}>הפרויקט הושלם</label>
+ ${S.photos.length?`<p class="note" style="margin-top:14px">${p.exportedAt?'גיבוי אחרון (ZIP): '+fmt(p.exportedAt)+(p.updatedAt>p.exportedAt+60000?' – יש שינויים מאז':' ✓'):'עוד לא נשלח ZIP – הנתונים שמורים רק בטלפון הזה.'}</p>`:''}<label class="done ${p.closed?'on':''}"><input type="checkbox" id="pclose" ${p.closed?'checked':''}>הפרויקט הושלם</label>
  <div class="big"><button class="btn pri" id="zip">שתף ZIP – דוח + כל התמונות</button><button class="btn" id="pdf">שתף דוח PDF</button><a class="btn" id="wa" href="#" target="_blank" rel="noopener">שלח סיכום בוואטסאפ</a></div>
  <button class="btn ghost" id="delp" style="margin-top:28px;color:#c62828">מחיקת הפרויקט</button>`}
 function renderP(){const p=S.cur,k=STEPS[S.step].k;if(p.lastStep!==S.step){p.lastStep=S.step;pend=p;clearTimeout(wT);wT=setTimeout(flushNow,450)}
@@ -259,8 +262,10 @@ async function addPhotos(files,stage){const m=busy('מוסיף תמונות…')
  catch(e){toast('האחסון במכשיר מלא – שתף ZIP ומחק פרויקטים ישנים')}finally{m.remove()}
  S.photos.sort((a,b)=>a.ts-b.ts);save();renderP();if(n)toast(n+' תמונות נוספו'+(bad?` (${bad} נכשלו)`:''))}
 function lightbox(id){const x=S.photos.find(p=>p.id===id);if(!x)return;const lb=document.createElement('div');lb.className='lb';
- lb.innerHTML=`<div class="img"><img src="${urlOf(x)}" alt=""></div><div class="bar2"><input id="lbcap" placeholder="כיתוב לתמונה" value="${esc(x.cap)}"><button class="btn" data-mk>✏️ סמן</button><button class="btn" data-cov>${S.cur.cover===x.id?'★ תמונת שער':'☆ שער'}</button><button class="btn" data-del style="color:#ff8a80">מחק</button><button class="btn pri" data-close>סגור</button></div>`;document.body.appendChild(lb);
- const keep=async()=>{const v=$('#lbcap',lb).value;if(v!==x.cap){x.cap=v;await DB.put('photos',x)}};
+ const QC=['מבט כללי','פרט','נקודת עיגון','חיבור חשמל','לפני תיקון','אחרי תיקון','מסירה ללקוח'];
+ lb.innerHTML=`<div class="img"><img src="${urlOf(x)}" alt=""></div><div class="qc">${QC.map(q=>`<button data-qc="${q}">${q}</button>`).join('')}<select id="lbst" aria-label="העבר לשלב">${['before','during','after'].map(k=>`<option value="${k}" ${x.stage===k?'selected':''}>שלב: ${STEPS.find(s=>s.k===k).t}</option>`).join('')}</select></div><div class="bar2"><input id="lbcap" placeholder="כיתוב לתמונה" value="${esc(x.cap)}"><button class="btn" data-mk>✏️ סמן</button><button class="btn" data-cov>${S.cur.cover===x.id?'★ תמונת שער':'☆ שער'}</button><button class="btn" data-del style="color:#ff8a80">מחק</button><button class="btn pri" data-close>סגור</button></div>`;document.body.appendChild(lb);
+ lb.querySelectorAll('[data-qc]').forEach(b=>b.onclick=()=>{$('#lbcap',lb).value=b.dataset.qc});
+ const keep=async()=>{const v=$('#lbcap',lb).value,st=$('#lbst',lb).value;if(v!==x.cap||st!==x.stage){const moved=st!==x.stage;x.cap=v;x.stage=st;await DB.put('photos',x);save();if(moved)toast('התמונה הועברה לשלב "'+STEPS.find(s=>s.k===st).t+'"')}};
  lb.querySelector('[data-close]').onclick=async()=>{await keep();lb.remove();renderP()};
  lb.querySelector('[data-cov]').onclick=async()=>{await keep();S.cur.cover=x.id;save();lb.remove();renderP();toast('נקבעה תמונת שער לפרויקט ולדוח')};
  lb.querySelector('[data-del]').onclick=async()=>{if(!(await ask('מחיקת תמונה','למחוק את התמונה?','מחק')))return;await DB.del('photos',x.id);dropUrl(x.id);S.photos=S.photos.filter(p=>p.id!==x.id);if(S.cur.cover===x.id)S.cur.cover='';lb.remove();save();renderP()};
@@ -386,7 +391,7 @@ async function exportZip(){const p=S.cur,m=busy('מכין דוח…');
  try{const JSZip=await lib(JSZIP,'JSZip');const pdf=await makePDF(p,S.photos);setBusy('אורז ZIP…');const z=new JSZip(),base=safe(p.name),pdfName=base+' - תיעוד התקנה.pdf';z.file(pdfName,pdf);
   const files=[];for(const k of ['before','during','after']){S.photos.filter(x=>x.stage===k).forEach((x,i)=>{const path=`תמונות/${STAGE[k].n}/${String(i+1).padStart(3,'0')}${x.cap?' - '+safe(x.cap):''}.jpg`;z.file(path,x.blob);files.push({x,path})})}
   z.file('project.json',JSON.stringify({app:'ds-doc',v:1,project:p,photos:files.map(f=>({path:f.path,stage:f.x.stage,cap:f.x.cap,ts:f.x.ts}))},null,1));
-  const blob=await z.generateAsync({type:'blob'},md=>setBusy(`אורז ZIP… ${Math.round(md.percent)}%`));m.remove();
+  const blob=await z.generateAsync({type:'blob'},md=>setBusy(`אורז ZIP… ${Math.round(md.percent)}%`));m.remove();S.cur.exportedAt=Date.now()+1;pend=S.cur;flushNow();
   ready(blob,base+'.zip','application/zip',[new File([pdf],pdfName,{type:'application/pdf'}),...files.map(f=>new File([f.x.blob],f.path.replace(/\//g,' - '),{type:'image/jpeg'}))])}
  catch(e){m.remove();toast(e&&e.message==='lib'?'אין חיבור לאינטרנט – נסה שוב כשיש קליטה':'ההפקה נכשלה')}}
 async function exportPdf(){const m=busy('מכין דוח…');try{const b=await makePDF(S.cur,S.photos);m.remove();ready(b,safe(S.cur.name)+' - תיעוד התקנה.pdf','application/pdf')}catch(e){m.remove();toast(e&&e.message==='lib'?'אין חיבור לאינטרנט':'ההפקה נכשלה')}}
@@ -430,6 +435,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='pclose'){S.cur.closed=t.checked;t.closest('.done').classList.toggle('on',t.checked);save();refreshSteps();updWa()}});
 window.addEventListener('hashchange',async()=>{const h=location.hash.slice(1);if(!h){if(S.cur)home()}else if(!S.cur||S.cur.id!==h){if(await DB.get('projects',h))openProject(h)}});
 $('#home').innerHTML=DS_SVG;$('#dn').innerHTML=DANOR_SVG;
+if(!NATIVE&&!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 (async()=>{await DB.open();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}const h=location.hash.slice(1);if(h&&await DB.get('projects',h))openProject(h);else home()})();
 }
 </script>
