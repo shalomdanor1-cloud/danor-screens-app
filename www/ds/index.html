@@ -107,6 +107,13 @@ h2.t{font-size:28px;line-height:1.1;font-weight:800;margin:4px 0 2px}
 .ba .knob::after{content:"⟷";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:#fff;color:#17181a;display:grid;place-items:center;font-weight:800}
 .ba .lb1,.ba .lb2{position:absolute;top:10px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px}.ba .lb1{left:10px}.ba .lb2{right:10px}
 .ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.sumtxt{background:var(--panel);border-radius:14px;padding:14px 16px;font-size:16px;line-height:1.65;border-inline-start:5px solid var(--acc)}
+.itag{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:700;border-radius:99px;padding:4px 12px;font-size:14px}
+.tl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:16px 0 4px;position:relative}
+.tl::before{content:"";position:absolute;top:17px;inset-inline:16%;height:4px;background:var(--line);border-radius:2px}
+.tl div{text-align:center;position:relative;display:flex;flex-direction:column;align-items:center;font-size:13px;color:var(--mut)}
+.tl i{width:36px;height:36px;border-radius:50%;background:var(--line);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;margin-bottom:4px}
+.tl .d i{background:var(--ok)}.tl .w i{background:var(--gold)}.tl b{color:var(--ink);font-size:15px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
 .stat{background:var(--panel);border-radius:14px;padding:10px 12px}.stat b{display:block;font-size:26px;font-weight:800;line-height:1.1}.stat span{font-size:13px;color:var(--mut)}
 .big{display:grid;gap:8px;margin-top:12px}.big .btn{min-height:56px;font-size:17px}
@@ -217,10 +224,13 @@ function infoHTML(p){return `<h2 class="t">פרטי הפרויקט</h2><p class=
  <div class="grid">${FIELDS.map(([k,l,req,type])=>`<div class="f"><label for="f_${k}">${l}${req?' *':''}</label><input id="f_${k}" data-f="${k}" type="${type||'text'}" value="${esc(p[k])}"></div>`).join('')}</div>
  <div class="sec">מה מותקן</div><div class="items">${ITEMS.map(t=>`<button data-item="${esc(t)}" aria-pressed="${p.items.includes(t)}">${t}</button>`).join('')}</div>
  <div class="f" style="margin-top:12px"><label for="f_work">תיאור העבודה</label><textarea id="f_work" data-f="work" placeholder="למשל: התקנת 8 צוגים ממונעים ומסך ראשי בקטיפה אדומה">${esc(p.work)}</textarea></div>`}
-function sumHTML(p){const ph=S.photos,b=ph.filter(x=>x.stage==='before'),a=ph.filter(x=>x.stage==='after');
+function sumHTML(p){const ph=S.photos,b=ph.filter(x=>x.stage==='before'),a=ph.filter(x=>x.stage==='after'),f=facts(p,ph);
  return `<h2 class="t">סיכום ושיתוף</h2><p class="sub">${esc([p.venue,p.client,p.city].filter(Boolean).join(' · '))}</p>
- ${b.length&&a.length?`<div class="ba" id="ba" style="--cut:50%"><img src="${urlOf(b[0])}" alt="לפני"><img class="aft" src="${urlOf(a[a.length-1])}" alt="אחרי"><span class="knob"></span><span class="lb1">לפני</span><span class="lb2">אחרי</span><input type="range" dir="ltr" min="0" max="100" value="50" id="baR" aria-label="השוואת לפני ואחרי"></div>`:''}
- <div class="stats">${['before','during','after'].map(k=>`<div class="stat"><b>${ph.filter(x=>x.stage===k).length}</b><span>${STEPS.find(s=>s.k===k).t}</span></div>`).join('')}</div>
+ <div class="stats" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="stat"><b>${f.n}</b><span>תמונות</span></div><div class="stat"><b>${f.days}</b><span>ימי עבודה</span></div><div class="stat"><b style="font-size:18px">${f.from?dShort(f.from):'—'}</b><span>התחלה</span></div><div class="stat"><b style="font-size:18px">${f.to&&p.closed?dShort(f.to):'—'}</b><span>סיום</span></div></div>
+ <div class="sumtxt">${esc(summaryText(p,f))}</div>
+ ${p.items.length?`<div class="items" style="margin:10px 0">${p.items.map(t=>`<span class="itag">${esc(t)}</span>`).join('')}</div>`:''}
+ <div class="tl">${[['before','לפני'],['during','במהלך'],['after','סיום']].map(([k,t],i)=>{const s=f.st[k];return `<div class="${s.done?'d':s.n||s.notes?'w':''}"><i>${s.done?'✓':i+1}</i><b>${t}</b><span>${s.from?dShort(s.from):'—'}</span><span>${s.n} תמונות</span></div>`}).join('')}</div>
+ ${b.length&&a.length?`<div class="sec">לפני ואחרי</div><div class="ba" id="ba" style="--cut:50%"><img src="${urlOf(b[0])}" alt="לפני"><img class="aft" src="${urlOf(a[a.length-1])}" alt="אחרי"><span class="knob"></span><span class="lb1">לפני</span><span class="lb2">אחרי</span><input type="range" dir="ltr" min="0" max="100" value="50" id="baR" aria-label="השוואת לפני ואחרי"></div>`:''}
  <label class="done ${p.closed?'on':''}"><input type="checkbox" id="pclose" ${p.closed?'checked':''}>הפרויקט הושלם</label>
  <div class="big"><button class="btn pri" id="zip">שתף ZIP – דוח + כל התמונות</button><button class="btn" id="pdf">שתף דוח PDF</button><a class="btn" id="wa" href="#" target="_blank" rel="noopener">שלח סיכום בוואטסאפ</a></div>
  <button class="btn ghost" id="delp" style="margin-top:28px;color:#c62828">מחיקת הפרויקט</button>`}
@@ -271,40 +281,81 @@ const toData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result
 const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 const svgUrl=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
 
+/* ---------- report facts (shared by summary screen + PDF) ---------- */
+const dayKey=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dShort=ts=>new Date(ts).toLocaleDateString('he-IL',{day:'2-digit',month:'2-digit',year:'2-digit'});
+function facts(p,photos){const st={};let all=[];
+ for(const k of ['before','during','after']){const ts=photos.filter(x=>x.stage===k).map(x=>x.ts).concat(p.stages[k].notes.map(n=>n.ts)).sort((a,b)=>a-b);st[k]={n:photos.filter(x=>x.stage===k).length,notes:p.stages[k].notes.length,from:ts[0],to:ts[ts.length-1],done:p.stages[k].done};all=all.concat(ts)}
+ all.sort((a,b)=>a-b);const days=new Set(all.map(dayKey)).size;return{st,days,from:all[0],to:all[all.length-1],n:photos.length}}
+function summaryText(p,f){const parts=[];
+ parts.push(`ד.ש. בימות ובדים ${p.closed?'ביצעה':'מבצעת'} עבודת התקנה${p.venue?' ב'+p.venue:''}${p.city?' ב'+p.city:''}${p.client?' עבור '+p.client:''}.`);
+ if(p.items.length)parts.push(`העבודה כללה: ${p.items.join(', ')}.`);
+ if(f.from)parts.push(`העבודה תועדה לאורך ${f.days} ${f.days===1?'יום עבודה':'ימי עבודה'}${f.days>1?` (${dShort(f.from)} – ${dShort(f.to)})`:` (${dShort(f.from)})`}, ב‑${f.n} תמונות.`);
+ if(p.installer||p.team)parts.push(`מתקין אחראי: ${p.installer||'—'}${p.team?'. צוות: '+p.team:''}.`);
+ return parts.join(' ')}
+
 /* ---------- PDF: pages drawn on canvas (correct Hebrew) ---------- */
 async function makePDF(p,photos){
- const {jsPDF}=await lib(JSPDF,'jspdf');try{await Promise.all([document.fonts.load('400 24px Heebo'),document.fonts.load('800 24px Heebo')])}catch(e){}
- const W=1240,H=1754,M=80,R=W-M,F='Heebo,Arial,sans-serif',pages=[],ACC='#b8532f';let c,x,y;
+ const {jsPDF}=await lib(JSPDF,'jspdf');try{await Promise.all([document.fonts.load('400 24px Heebo'),document.fonts.load('700 24px Heebo'),document.fonts.load('800 24px Heebo')])}catch(e){}
+ const W=1240,H=1754,M=80,R=W-M,F='Heebo,Arial,sans-serif',pages=[],ACC='#b8532f',GOLD='#e3b324',INK='#17181a',MUT='#7a736c',PAN='#f5f3f0';let c,x,y;
+ const f=facts(p,photos),dsI=await loadImg(svgUrl(DS_SVG)),dnI=await loadImg(svgUrl(DANOR_SVG)),dnW=await loadImg(svgUrl(DANOR_SVG.replace(/#1a1a1a/g,'#ffffff')));
  const font=(sz,wt)=>{x.font=`${wt||400} ${sz}px ${F}`};
- const txt=(t,xx,yy,o={})=>{font(o.sz||24,o.wt);x.fillStyle=o.col||'#17181a';x.direction=o.dir||'rtl';x.textAlign=o.al||'right';x.fillText(String(t),xx,yy,o.max)};
- const newPage=()=>{c=document.createElement('canvas');c.width=W;c.height=H;x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);pages.push(c);y=M};
- const need=h=>{if(y+h>H-M-40)newPage()};
+ const txt=(t,xx,yy,o={})=>{font(o.sz||24,o.wt);x.fillStyle=o.col||INK;x.direction=o.dir||'rtl';x.textAlign=o.al||'right';x.fillText(String(t),xx,yy,o.max)};
+ const rr=(x0,y0,w,h,r,fill)=>{x.beginPath();x.roundRect?x.roundRect(x0,y0,w,h,r):x.rect(x0,y0,w,h);x.fillStyle=fill;x.fill()};
+ const newPage=(plain)=>{c=document.createElement('canvas');c.width=W;c.height=H;x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);pages.push(c);y=M;
+  if(!plain){if(dsI)x.drawImage(dsI,R-215,34,215,50);x.fillStyle=MUT;txt(p.name||'',M,66,{sz:20,col:MUT,al:'left',max:600});x.fillStyle='#e2ddd6';x.fillRect(M,100,R-M,2);y=130}};
+ const need=h=>{if(y+h>H-M-50)newPage()};
  const wrap=(t,w,sz,wt)=>{font(sz,wt);const out=[];for(const pr of String(t).split('\n')){let l='';for(const wd of pr.split(/\s+/)){const tt=l?l+' '+wd:wd;if(l&&x.measureText(tt).width>w){out.push(l);l=wd}else l=tt}out.push(l)}return out};
- const para=(t,o={})=>{const sz=o.sz||23,lh=sz*1.55;for(const l of wrap(t,(o.w||R-M),sz,o.wt)){need(lh);txt(l,o.r||R,y+sz,{...o,sz});y+=lh}};
- const h2=(t,sub)=>{need(170);y+=24;x.fillStyle=ACC;x.fillRect(R-8,y,8,46);txt(t,R-24,y+38,{sz:40,wt:800});if(sub)txt(sub,M,y+38,{sz:22,col:'#8a837c',al:'left'});y+=70};
- const cover=async(it,xl,yt,w,h)=>{let bm=null;try{bm=await createImageBitmap(it.blob)}catch(e){}x.fillStyle='#f5f3f0';x.fillRect(xl,yt,w,h);if(bm){const sc=Math.max(w/bm.width,h/bm.height),sw=w/sc,sh=h/sc;x.drawImage(bm,(bm.width-sw)/2,(bm.height-sh)/2,sw,sh,xl,yt,w,h);bm.close&&bm.close()}};
- const grid=async list=>{const g=24,cw=(R-M-g)/2,ih=Math.round(cw*0.75);
-  for(let i=0;i<list.length;i+=2){const capH=list.slice(i,i+2).some(z=>z.cap)?44:0;need(ih+capH+30);for(let j=0;j<2&&i+j<list.length;j++){const it=list[i+j],xl=R-(j+1)*cw-j*g;await cover(it,xl,y,cw,ih);
-    x.fillStyle='rgba(0,0,0,.55)';x.fillRect(xl,y+ih-34,cw,34);txt(fmt(it.ts),xl+cw-12,y+ih-10,{sz:18,col:'#fff'});if(it.cap)txt(it.cap,xl+cw,y+ih+32,{sz:20,wt:700,max:cw})}
-   y+=ih+capH+26;setBusy(`מכין דוח… ${Math.min(i+2,list.length)}/${list.length} תמונות`)}};
- /* cover page */
- newPage();const dsI=await loadImg(svgUrl(DS_SVG)),dnI=await loadImg(svgUrl(DANOR_SVG));if(dsI)x.drawImage(dsI,R-430,48,430,100);if(dnI)x.drawImage(dnI,M,72,170,55);
- txt('דוח תיעוד התקנה',R,210,{sz:28,wt:700,col:ACC});txt(p.name||'פרויקט',R,282,{sz:62,wt:800,max:R-M});txt([p.venue,p.client,p.city].filter(Boolean).join(' · '),R,334,{sz:28,col:'#6a645e',max:R-M});
- const cv=coverOf(p,photos);y=380;if(cv){await cover(cv,M,y,R-M,700);y+=730}else y+=20;
- const rows=[['אולם / אתר',p.venue],['לקוח',p.client],['עיר',p.city],['כתובת',p.address],['תאריך התחלה',fmtD(p.date)],['מתקין אחראי',p.installer],['צוות',p.team],['איש קשר',[p.contact,p.phone].filter(Boolean).join(' · ')],['מותקן',p.items.join(', ')],['סטטוס',p.closed?'הושלם':'בתהליך']].filter(r=>r[1]);
- const cw=(R-M-30)/2;for(let i=0;i<rows.length;i+=2){need(70);rows.slice(i,i+2).forEach((r,j)=>{const xr=R-j*(cw+30);txt(r[0],xr,y+22,{sz:19,col:'#8a837c'});txt(r[1],xr,y+54,{sz:25,wt:700,max:cw})});y+=76}
- if(p.work){y+=6;para(p.work,{sz:23})}
- /* before / after */
+ const para=(t,o={})=>{const sz=o.sz||23,lh=sz*1.6;for(const l of wrap(t,(o.w||R-M),sz,o.wt)){need(lh);txt(l,o.r||R,y+sz,{...o,sz});y+=lh}};
+ const img=async(it,xl,yt,w,h,r=14)=>{let bm=null;try{bm=await createImageBitmap(it.blob)}catch(e){}x.save();x.beginPath();x.roundRect?x.roundRect(xl,yt,w,h,r):x.rect(xl,yt,w,h);x.clip();x.fillStyle=PAN;x.fillRect(xl,yt,w,h);if(bm){const sc=Math.max(w/bm.width,h/bm.height),sw=w/sc,sh=h/sc;x.drawImage(bm,(bm.width-sw)/2,(bm.height-sh)/2,sw,sh,xl,yt,w,h);bm.close&&bm.close()}x.restore()};
+ const label=(t,xr,yt,bg)=>{font(20,800);const w=x.measureText(t).width+28;rr(xr-w,yt,w,38,19,bg||'rgba(0,0,0,.62)');txt(t,xr-14,yt+27,{sz:20,wt:800,col:'#fff'})};
+ const secHead=(num,t,sub)=>{need(190);y+=10;rr(R-64,y,64,64,14,ACC);txt(num,R-32,y+45,{sz:34,wt:800,col:'#fff',al:'center'});txt(t,R-86,y+34,{sz:40,wt:800});if(sub)txt(sub,R-86,y+66,{sz:21,col:MUT});y+=96};
+ const noteCard=n=>{const ls=wrap(n.text,R-M-60,22);const h=ls.length*35+58;need(h+12);rr(M,y,R-M,h,14,PAN);x.fillStyle=ACC;x.fillRect(R-5,y+12,5,h-24);txt(fmt(n.ts),R-26,y+30,{sz:17,col:MUT,wt:700});ls.forEach((l,i)=>txt(l,R-26,y+64+i*35,{sz:22}));y+=h+12};
+ const grid=async list=>{if(!list.length)return;let i=0;
+  if(list.length>=3){const it=list[0],h=560;need(h+60);await img(it,M,y,R-M,h,18);label(fmt(it.ts),R-16,y+h-54);if(it.cap)txt(it.cap,R,y+h+34,{sz:22,wt:700,max:R-M});y+=h+(it.cap?52:22);i=1}
+  const g=22,cw=(R-M-g)/2,ih=Math.round(cw*0.72);
+  for(;i<list.length;i+=2){const two=list.slice(i,i+2),capH=two.some(z=>z.cap)?44:0;need(ih+capH+24);
+   for(const [j,it] of two.entries()){const xl=R-(j+1)*cw-j*g;await img(it,xl,y,cw,ih);label(dShort(it.ts),xl+cw-12,y+ih-50);if(it.cap)txt(it.cap,xl+cw,y+ih+32,{sz:20,wt:700,max:cw})}
+   y+=ih+capH+22;setBusy(`מכין דוח… ${Math.min(i+2,list.length)}/${list.length}`)}};
+
+ /* ===== cover ===== */
+ newPage(true);const cv=coverOf(p,photos),heroH=860;
+ if(cv)await img(cv,0,0,W,heroH,0);else{x.fillStyle='#2a2b2e';x.fillRect(0,0,W,heroH)}
+ const gr=x.createLinearGradient(0,0,0,heroH);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(.35,'rgba(0,0,0,.05)');gr.addColorStop(.62,'rgba(0,0,0,.15)');gr.addColorStop(1,'rgba(0,0,0,.85)');x.fillStyle=gr;x.fillRect(0,0,W,heroH);
+ rr(R-460,40,460,112,18,'rgba(255,255,255,.94)');if(dsI)x.drawImage(dsI,R-450,46,430,100);if(dnW)x.drawImage(dnW,M,70,170,55);
+ txt('תיעוד התקנה',R,heroH-210,{sz:30,wt:700,col:GOLD});txt(p.name||'פרויקט',R,heroH-130,{sz:72,wt:800,col:'#fff',max:R-M});
+ txt([p.venue,p.city].filter(Boolean).join(' · '),R,heroH-74,{sz:32,col:'rgba(255,255,255,.9)',max:R-M});
+ if(p.closed){label('הפרויקט הושלם ✓',R,heroH-290,'#1d8a4e')}
+ x.fillStyle=ACC;x.fillRect(0,heroH,W,10);
+ /* key facts row */
+ y=heroH+50;const kf=[[String(f.n),'תמונות'],[String(f.days||0),f.days===1?'יום עבודה':'ימי עבודה'],[f.from?dShort(f.from):fmtD(p.date)||'—','התחלה'],[p.closed&&f.to?dShort(f.to):(p.closed?'—':'בתהליך'),'סיום']];
+ const kw=(R-M-3*20)/4;kf.forEach(([v,l],i)=>{const xr=R-i*(kw+20);rr(xr-kw,y,kw,120,16,PAN);txt(v,xr-20,y+62,{sz:40,wt:800,col:ACC,max:kw-30});txt(l,xr-20,y+98,{sz:20,col:MUT})});y+=150;
+ /* details */
+ const rows=[['לקוח',p.client],['אולם / אתר',p.venue],['עיר',p.city],['כתובת',p.address],['מתקין אחראי',p.installer],['צוות',p.team],['איש קשר באתר',[p.contact,p.phone].filter(Boolean).join(' · ')]].filter(r=>r[1]);
+ const cw2=(R-M-40)/2;for(let i=0;i<rows.length;i+=2){rows.slice(i,i+2).forEach((r,j)=>{const xr=R-j*(cw2+40);txt(r[0],xr,y+20,{sz:18,col:MUT,wt:700});txt(r[1],xr,y+52,{sz:25,wt:700,max:cw2})});x.fillStyle='#ebe6e0';x.fillRect(M,y+70,R-M,1.5);y+=84}
+ /* ===== summary page ===== */
+ y+=30;need(260);txt('סיכום העבודה',R,y+40,{sz:46,wt:800});y+=70;
+ rr(M,y,R-M,8,4,ACC);y+=30;para(summaryText(p,f),{sz:26,wt:500});
+ if(p.work){y+=10;need(60);txt('תיאור העבודה',R,y+24,{sz:22,wt:800,col:ACC});y+=38;para(p.work,{sz:24})}
+ if(p.items.length){y+=16;need(60);txt('מה הותקן',R,y+24,{sz:22,wt:800,col:ACC});y+=44;let xr=R;font(22,700);for(const it of p.items){const w=x.measureText(it).width+40;if(xr-w<M){xr=R;y+=56}need(56);rr(xr-w,y,w,44,22,'#f3e3dc');txt(it,xr-20,y+30,{sz:22,wt:700,col:'#7a3518'});xr-=w+12}y+=70}
+ /* timeline */
+ y+=10;need(260);txt('ציר הזמן',R,y+24,{sz:22,wt:800,col:ACC});y+=60;
+ const TL=[['before','לפני'],['during','במהלך'],['after','סיום']];const seg=(R-M)/3;x.fillStyle='#e2ddd6';x.fillRect(M+seg/2,y+22,R-M-seg,6);
+ TL.forEach(([k,t],i)=>{const cx=R-seg/2-i*seg,s=f.st[k],on=s.done||s.n;x.beginPath();x.arc(cx,y+25,24,0,7);x.fillStyle=s.done?'#1d8a4e':on?GOLD:'#cfc8c0';x.fill();txt(s.done?'✓':String(i+1),cx,y+34,{sz:24,wt:800,col:'#fff',al:'center'});
+  txt(t,cx,y+90,{sz:28,wt:800,al:'center'});txt(s.from?(dShort(s.from)+(dayKey(s.from)!==dayKey(s.to)?' – '+dShort(s.to):'')):'—',cx,y+126,{sz:20,col:MUT,al:'center',dir:'ltr'});txt(`${s.n} תמונות · ${s.notes} הערות`,cx,y+158,{sz:19,col:MUT,al:'center'})});y+=200;
+ /* before/after */
  const b=photos.filter(z=>z.stage==='before'),a=photos.filter(z=>z.stage==='after');
- if(b.length&&a.length){newPage();h2('לפני ואחרי');const w=(R-M-24)/2,h=w*1.2;await cover(a[a.length-1],M,y,w,h);await cover(b[0],R-w,y,w,h);
-  [['לפני',R-w],['אחרי',M]].forEach(([t,xl])=>{x.fillStyle='rgba(0,0,0,.6)';x.fillRect(xl+w-130,y+16,114,46);txt(t,xl+w-28,y+49,{sz:26,wt:800,col:'#fff'})});y+=h+30}
- /* stages */
- for(const k of ['before','during','after']){const d=STAGE[k],g=p.stages[k],ph=photos.filter(z=>z.stage===k);if(!ph.length&&!g.notes.length)continue;
-  if(y>H*0.55)newPage();else y+=20;h2(d.h,ph.length+' תמונות'+(g.done?' · הושלם ✓':''));
-  for(const n of g.notes){need(70);txt(fmt(n.ts),R,y+20,{sz:18,col:'#8a837c'});y+=28;para(n.text);y+=8}
-  if(g.notes.length)y+=10;await grid(ph)}
- pages.forEach((pc,i)=>{x=pc.getContext('2d');x.fillStyle='#e2ddd6';x.fillRect(M,H-70,R-M,2);txt('עמוד '+(i+1)+' מתוך '+pages.length,R,H-36,{sz:18,col:'#8a837c'});txt('ד.ש. בימות ובדים · קבוצת דנאור',M,H-36,{sz:18,col:'#8a837c',al:'left'})});
- setBusy('יוצר PDF…');const pdf=new jsPDF({unit:'mm',format:'a4',compress:true});pages.forEach((pc,i)=>{if(i)pdf.addPage();pdf.addImage(pc.toDataURL('image/jpeg',.86),'JPEG',0,0,210,297)});return pdf.output('blob')}
+ if(b.length&&a.length){need(560);y+=10;txt('לפני ואחרי',R,y+24,{sz:22,wt:800,col:ACC});y+=46;const w=(R-M-22)/2,h=Math.min(w*1.05,H-M-60-y);await img(b[0],R-w,y,w,h);await img(a[a.length-1],M,y,w,h);label('לפני',R-16,y+16);label('אחרי',M+w-16,y+16,'rgba(184,83,47,.92)');y+=h+20}
+ /* ===== stages ===== */
+ const SN={before:'1',during:'2',after:'3'};
+ for(const k of ['before','during','after']){const d=STAGE[k],g=p.stages[k],ph=photos.filter(z=>z.stage===k),s=f.st[k];if(!ph.length&&!g.notes.length)continue;
+  newPage();secHead(SN[k],d.h,[s.from?dShort(s.from)+(dayKey(s.from)!==dayKey(s.to)?' – '+dShort(s.to):''):'',ph.length+' תמונות',g.done?'הושלם ✓':''].filter(Boolean).join('   ·   '));
+  for(const n of g.notes)noteCard(n);if(g.notes.length)y+=10;await grid(ph)}
+ /* ===== closing ===== */
+ need(250);y+=30;rr(M,y,R-M,190,18,'#232427');if(dnW)x.drawImage(dnW,M+40,y+64,190,61);txt(p.closed?'העבודה הושלמה ונמסרה ללקוח':'הדוח משקף את מצב העבודה נכון להפקתו',R-40,y+78,{sz:30,wt:800,col:'#fff',max:R-M-300});
+ txt('ד.ש. בימות ובדים – מתקני במה · חברה בקבוצת דנאור',R-40,y+124,{sz:22,col:'rgba(255,255,255,.75)',max:R-M-300});txt('הופק '+fmt(Date.now()),R-40,y+160,{sz:18,col:'rgba(255,255,255,.55)'});y+=210;
+ pages.forEach((pc,i)=>{if(!i)return;x=pc.getContext('2d');x.fillStyle='#e2ddd6';x.fillRect(M,H-70,R-M,2);txt(i+1+' / '+pages.length,M,H-36,{sz:18,col:MUT,al:'left',dir:'ltr'});txt('ד.ש. בימות ובדים · קבוצת דנאור',R,H-36,{sz:18,col:MUT})});
+ setBusy('יוצר PDF…');const pdf=new jsPDF({unit:'mm',format:'a4',compress:true});pages.forEach((pc,i)=>{if(i)pdf.addPage();pdf.addImage(pc.toDataURL('image/jpeg',.88),'JPEG',0,0,210,297)});return pdf.output('blob')}
 
 /* ---------- share ---------- */
 async function nativeWrite(blob,name,dir){const {Filesystem}=CAP.Plugins;const data=(await toData(blob)).split(',')[1];return Filesystem.writeFile({path:dir==='DOCUMENTS'?'DS Bimot/'+name:name,data,directory:dir,recursive:true})}
