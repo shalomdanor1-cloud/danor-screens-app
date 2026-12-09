@@ -114,6 +114,13 @@ h2.t{font-size:28px;line-height:1.1;font-weight:800;margin:4px 0 2px}
 .tl div{text-align:center;position:relative;display:flex;flex-direction:column;align-items:center;font-size:13px;color:var(--mut)}
 .tl i{width:36px;height:36px;border-radius:50%;background:var(--line);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;margin-bottom:4px}
 .tl .d i{background:var(--ok)}.tl .w i{background:var(--gold)}.tl b{color:var(--ink);font-size:15px}
+.stats4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.stats4 .stat{padding:10px 10px;text-align:start}
+.stats4 b{display:block;font-size:clamp(20px,6vw,26px);font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats4 b.dt{font-size:clamp(15px,4.4vw,19px);text-align:end}
+.stats4 span{display:block;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:480px){.stats4{grid-template-columns:repeat(2,minmax(0,1fr))}.stats4 b.dt{font-size:20px}}
+.stat span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
 .stat{background:var(--panel);border-radius:14px;padding:10px 12px}.stat b{display:block;font-size:26px;font-weight:800;line-height:1.1}.stat span{font-size:13px;color:var(--mut)}
 .big{display:grid;gap:8px;margin-top:12px}.big .btn{min-height:56px;font-size:17px}
@@ -226,7 +233,7 @@ function infoHTML(p){return `<h2 class="t">פרטי הפרויקט</h2><p class=
  <div class="f" style="margin-top:12px"><label for="f_work">תיאור העבודה</label><textarea id="f_work" data-f="work" placeholder="למשל: התקנת 8 צוגים ממונעים ומסך ראשי בקטיפה אדומה">${esc(p.work)}</textarea></div>`}
 function sumHTML(p){const ph=S.photos,b=ph.filter(x=>x.stage==='before'),a=ph.filter(x=>x.stage==='after'),f=facts(p,ph);
  return `<h2 class="t">סיכום ושיתוף</h2><p class="sub">${esc([p.venue,p.client,p.city].filter(Boolean).join(' · '))}</p>
- <div class="stats" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="stat"><b>${f.n}</b><span>תמונות</span></div><div class="stat"><b>${f.days}</b><span>ימי עבודה</span></div><div class="stat"><b style="font-size:18px">${f.from?dShort(f.from):'—'}</b><span>התחלה</span></div><div class="stat"><b style="font-size:18px">${f.to&&p.closed?dShort(f.to):'—'}</b><span>סיום</span></div></div>
+ <div class="stats4"><div class="stat"><b>${f.n}</b><span>תמונות</span></div><div class="stat"><b>${f.days}</b><span>${f.days===1?'יום עבודה':'ימי עבודה'}</span></div><div class="stat"><b class="dt" dir="ltr">${f.from?dShort(f.from):'—'}</b><span>התחלה</span></div><div class="stat"><b class="dt" dir="ltr">${f.to&&p.closed?dShort(f.to):(p.closed?'—':'בתהליך')}</b><span>סיום</span></div></div>
  <div class="sumtxt">${esc(summaryText(p,f))}</div>
  ${p.items.length?`<div class="items" style="margin:10px 0">${p.items.map(t=>`<span class="itag">${esc(t)}</span>`).join('')}</div>`:''}
  <div class="tl">${[['before','לפני'],['during','במהלך'],['after','סיום']].map(([k,t],i)=>{const s=f.st[k];return `<div class="${s.done?'d':s.n||s.notes?'w':''}"><i>${s.done?'✓':i+1}</i><b>${t}</b><span>${s.from?dShort(s.from):'—'}</span><span>${s.n} תמונות</span></div>`}).join('')}</div>
