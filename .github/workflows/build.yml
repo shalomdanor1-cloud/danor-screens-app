@@ -30,12 +30,21 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
       - run: cp android/app/build/outputs/apk/release/app-release.apk danor-screens.apk
+      - name: Build D.S. Bimot APK
+        working-directory: apps/ds
+        run: |
+          npm ci
+          npx cap sync android
+          cd android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon
+      - run: cp apps/ds/android/app/build/outputs/apk/release/app-release.apk ds-bimot.apk
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: דנאור סקרינס – גרסה ${{ github.run_number }}
-          files: danor-screens.apk
+          name: אפליקציות דנאור – גרסה ${{ github.run_number }}
+          files: |
+            danor-screens.apk
+            ds-bimot.apk
           make_latest: true
 
   pages:

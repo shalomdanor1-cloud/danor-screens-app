@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ד.ש. בימות</string>
+    <string name="title_activity_main">ד.ש. בימות</string>
+    <string name="package_name">com.danor.dsbimot.install</string>
+    <string name="custom_url_scheme">com.danor.dsbimot.install</string>
+</resources>
